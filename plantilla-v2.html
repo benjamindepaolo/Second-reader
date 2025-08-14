@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Seraph • AI Breast Oncology</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light dark" />
+<style>
+/* ---------------------- THEME ---------------------- */
+:root{
+  --bg:#0f1014;
+  --panel:#15161aee;
+  --card:#171821cc;
+  --card-rgb:23,24,33;
+  --text:#ececf1;
+  --muted:#b8b8c6;
+  --muted-2:#8f8fa3;
+  --border:#2a2b36;
+  --accent:#ff4fa3;      /* hot pink */
+  --accent-2:#ff86b9;    /* mid pink */
+  --accent-3:#ffd0e3;    /* soft pink */
+  --ok:#42d29c;
+  --warn:#ffb020;
+  --danger:#ff5b6e;
+  --shadow: 0 22px 48px -24px rgba(255,79,163,.30), 0 10px 28px -18px rgba(0,0,0,.55);
+  --glass: saturate(115%) blur(8px);
+  --radius:16px;
+}
+.light{
+  --bg:#fff6fa;
+  --panel:#ffffffdd;
+  --card:#ffffffcc;
+  --card-rgb:255,255,255;
+  --text:#13131a;
+  --muted:#646477;
+  --muted-2:#6e6e84;
+  --border:#ead9e8;
+  --shadow: 0 30px 60px -30px rgba(255,79,163,.28), 0 14px 30px -16px rgba(40,10,28,.18);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  background:
+    radial-gradient(1200px 800px at 12% -10%, #2a1324 0%, transparent 60%),
+    radial-gradient(900px 700px at 100% -20%, #241426 0%, transparent 58%),
+    var(--bg);
+  color:var(--text);
+  letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+.aura{
+  position:fixed; inset:-15% -15% auto -15%; height:65vh; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(255,79,163,.26), transparent 60%),
+    radial-gradient(1000px 650px at 80% -10%, rgba(255,134,185,.20), transparent 60%),
+    radial-gradient(900px 600px at 50% -10%, rgba(255,208,227,.16), transparent 60%);
+  filter: blur(36px) saturate(115%);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+@keyframes drift{ from{transform:translateY(0)} to{transform:translateY(30px)} }
+
+/* ---------------------- LAYOUT ---------------------- */
+.app{display:grid; grid-template-columns:280px 1fr; min-height:100dvh}
+aside{
+  position:sticky; top:0; height:100dvh; padding:20px 16px;
+  background:
+    linear-gradient(180deg, rgba(255,79,163,.12), transparent 20%),
+    linear-gradient(180deg, rgba(255,134,185,.10), transparent 40%),
+    var(--panel);
+  border-right:1px solid var(--border); backdrop-filter:var(--glass);
+}
+main{display:flex; flex-direction:column; min-width:0}
+
+/* ---------------------- SIDEBAR ---------------------- */
+.brand{display:flex; align-items:center; gap:12px; padding:6px 8px; margin-bottom:12px}
+.logo{width:40px; height:40px; border-radius:12px; position:relative; overflow:hidden; box-shadow:0 10px 24px rgba(255,79,163,.35)}
+.logo::before{content:""; position:absolute; inset:0; background:conic-gradient(from 180deg, #ff4fa3, #ff86b9, #ffd0e3, #ff4fa3)}
+.logo::after{content:""; position:absolute; inset:3px; border-radius:10px; background:linear-gradient(180deg, #1a1318, #22121d)}
+.brand h1{font-family:"Plus Jakarta Sans", Inter, sans-serif; font-size:18px; letter-spacing:.35px; margin:0; font-weight:800}
+.badge{margin-left:auto; display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted-2); background:rgba(var(--card-rgb),.8); backdrop-filter:var(--glass); font-size:12px}
+.badge i{width:8px;height:8px;border-radius:999px;background:radial-gradient(circle at 30% 30%, #39ffb7, #16a172)}
+nav{margin-top:10px; display:flex; flex-direction:column; gap:6px}
+.nav-item{display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; color:var(--muted); text-decoration:none; border:1px solid transparent; transition:.2s ease}
+.nav-item:hover{color:var(--text); background:linear-gradient(180deg, rgba(255,79,163,.10), rgba(255,79,163,.0)); border-color:rgba(255,79,163,.28)}
+.nav-item.active{color:var(--text); background:linear-gradient(180deg, rgba(255,79,163,.16), rgba(255,79,163,.04)); border-color:rgba(255,79,163,.38)}
+.cta{margin-top:auto; background:linear-gradient(135deg, rgba(255,79,163,.18), rgba(255,134,185,.14)); border:1px dashed rgba(255,134,185,.45); border-radius:16px; padding:14px 12px}
+.cta h3{margin:0 0 6px 0; font-size:14px}
+.cta p{margin:0 0 12px 0; color:var(--muted); font-size:13px}
+
+/* Buttons */
+.btn{appearance:none; border:none; cursor:pointer; padding:10px 14px; border-radius:12px; font-weight:700;
+  background:linear-gradient(180deg, #ff77c6, #ff4fa3); color:white; box-shadow:0 14px 28px -16px rgba(255,79,163,.75); transition:.2s ease}
+.btn:hover{transform:translateY(-1px); filter:saturate(110%); box-shadow:0 20px 32px -18px rgba(255,79,163,.9)}
+.btn.secondary{background:transparent; color:var(--accent); border:1px solid rgba(255,79,163,.45); box-shadow:none}
+.btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(255,79,163,.35); box-shadow:none}
+
+/* ---------------------- TOPBAR ---------------------- */
+header.topbar{
+  position:sticky; top:0; z-index:10; padding:14px 20px; display:flex; align-items:center; gap:12px;
+  background: linear-gradient(180deg, rgba(255,79,163,.12), transparent 80%), var(--panel);
+  border-bottom:1px solid var(--border); backdrop-filter:var(--glass)
+}
+.search{flex:1; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(var(--card-rgb),.8); border:1px solid var(--border)}
+.search input{flex:1; background:transparent; border:none; outline:0; color:var(--text); font-size:14px}
+.chip{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--border); border-radius:999px; background:rgba(var(--card-rgb),.7); color:var(--muted); font-size:13px}
+.toggle{position:relative; width:54px; height:30px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,.02); display:inline-flex; align-items:center; padding:2px}
+.toggle input{display:none}
+.pill{width:26px;height:26px;border-radius:999px;background:linear-gradient(180deg, #ff9ccc,#ff4fa3); box-shadow:inset 0 -2px 4px rgba(0,0,0,.2), 0 4px 12px rgba(255,79,163,.45); transform:translateX(0); transition:transform .25s ease}
+.toggle input:checked + .pill{transform:translateX(24px)}
+
+/* ---------------------- HERO ---------------------- */
+.hero{margin:18px 20px 0; padding:18px; border-radius:20px; position:relative; overflow:hidden; background:
+  radial-gradient(1200px 320px at 10% 0%, rgba(255,79,163,.25), transparent),
+  linear-gradient(135deg, rgba(255,114,172,.16), rgba(255,208,227,.06)), rgba(var(--card-rgb),.72);
+  border:1px solid var(--border); backdrop-filter:var(--glass)}
+.hero .title{display:flex; align-items:center; gap:12px}
+.ribbon{width:22px;height:22px;transform:rotate(-12deg); position:relative}
+.ribbon::before,.ribbon::after{content:""; position:absolute; inset:0; border-radius:6px 50% 50% 6px/6px 50% 50% 6px; background:linear-gradient(180deg, #ff66b0,#ff3a92)}
+.ribbon::after{left:auto; right:-8px; width:12px; height:80%; top:10%; border-radius:50% 6px 6px 50%/50% 6px 6px 50%; filter:brightness(1.1)}
+.hero h2{margin:0; font-size:22px; font-weight:800; letter-spacing:.3px; font-family:"Plus Jakarta Sans"}
+.sub{color:var(--muted); margin-top:6px; font-size:14px}
+.hero-actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+
+/* ---------------------- GRID + CARDS ---------------------- */
+.grid{display:grid; gap:16px; margin:18px 20px 22px; grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{grid-column:span 4; background:rgba(var(--card-rgb),.76); border:1px solid var(--border); border-radius:16px; overflow:hidden; backdrop-filter:var(--glass); box-shadow:var(--shadow)}
+.card.half{grid-column:span 6} .card.full{grid-column:1/-1}
+.card .hd{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border)}
+.card .hd h3{margin:0; font-size:14px; letter-spacing:.25px}
+.kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:12px}
+.kpi{padding:14px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(180deg, rgba(255,114,172,.10), rgba(255,114,172,.03))}
+.kpi h4{margin:0 0 6px 0; font-size:12px; color:var(--muted)} .kpi .val{font-size:22px; font-weight:800; letter-spacing:.3px}
+.kpi .delta{font-size:12px; color:var(--ok)} .kpi .down{color:var(--danger)}
+.chart{height:220px; padding:8px 8px 12px} canvas{width:100%; height:100%}
+
+/* ---------------------- TABLE ---------------------- */
+.table-wrap{padding:10px}
+table{width:100%; border-collapse:separate; border-spacing:0 8px}
+thead th{font-size:12px; text-align:left; color:var(--muted); font-weight:600; padding:0 8px; user-select:none; cursor:pointer}
+thead th.sort::after{content:""; margin-left:6px; display:inline-block; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg) translateY(-1px); opacity:.5}
+thead th.sort.desc::after{transform:rotate(135deg) translateY(1px)}
+tbody tr{background:rgba(255,255,255,.02); filter:saturate(105%)} tbody td{padding:12px 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border)}
+tbody tr td:first-child{border-left:1px solid var(--border); border-top-left-radius:12px; border-bottom-left-radius:12px}
+tbody tr td:last-child{border-right:1px solid var(--border); border-top-right-radius:12px; border-bottom-right-radius:12px}
+.avatar{width:32px; height:32px; border-radius:999px; display:inline-grid; place-items:center; color:white; font-weight:800; background:linear-gradient(180deg, #ff6fb3,#ff4fa3); box-shadow:0 6px 12px -6px rgba(255,79,163,.8); margin-right:8px}
+.tag{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:rgba(var(--card-rgb),.75)}
+.tag.ok{color:#0f7a51; background:linear-gradient(180deg,#d9f6ea,#ecfff7)} .tag.warn{color:#7a5a0f; background:linear-gradient(180deg,#fff3d7,#fff9ea)} .tag.danger{color:#7a0f27; background:linear-gradient(180deg,#ffe1ea,#fff2f7)} .tag.neutral{color:var(--muted)}
+
+/* ---------------------- IMAGING VIEWER ---------------------- */
+.viewer-wrap{display:grid; grid-template-columns:1.2fr .8fr; gap:14px; padding:12px}
+.viewer{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border);
+  background:radial-gradient(1200px 800px at 10% -10%, rgba(255,114,172,.18), transparent 40%), linear-gradient(180deg, #0f0f12, #111118); min-height:340px}
+.scan{position:absolute; inset:0; background:
+  radial-gradient(700px 500px at 60% 30%, rgba(255,134,185,.08), transparent 40%),
+  radial-gradient(600px 400px at 40% 70%, rgba(255,114,172,.06), transparent 50%),
+  repeating-linear-gradient(90deg, #1a1b25 0 2px, #181a22 2px 4px)}
+.overlay{position:absolute; inset:0; pointer-events:none}
+.bbox{position:absolute; border:2px solid rgba(255,79,163,.95); border-radius:10px; box-shadow:0 0 0 4px rgba(255,79,163,.12), inset 0 0 30px rgba(255,79,163,.28); animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,79,163,.10), inset 0 0 30px rgba(255,79,163,.25)} 50%{box-shadow:0 0 0 6px rgba(255,79,163,.18), inset 0 0 40px rgba(255,79,163,.35)}}
+.bbox .score{position:absolute; top:-12px; left:-2px; transform:translateY(-100%); background:linear-gradient(180deg, #ff78be,#ff4fa3); color:#fff; font-weight:800; padding:4px 8px; border-radius:8px; font-size:12px; box-shadow:0 8px 16px rgba(255,79,163,.45)}
+.viewer .controls{display:flex; gap:8px; align-items:center; padding:10px; border-top:1px solid var(--border); position:absolute; left:0; right:0; bottom:0; background:rgba(var(--card-rgb),.65); backdrop-filter:var(--glass)}
+.viewer .controls label{font-size:12px; color:var(--muted)} .viewer .controls input[type="range"]{width:160px}
+.side .info{padding:14px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(180deg, rgba(255,114,172,.10), rgba(255,114,172,.03))}
+
+/* Measure line */
+.measure{position:absolute; inset:0; pointer-events:none}
+.measure-line{position:absolute; height:2px; background:linear-gradient(90deg, #ff4fa3, #ffd0e3); box-shadow:0 0 12px rgba(255,79,163,.75)}
+.measure-dot{position:absolute; width:10px; height:10px; border-radius:50%; background:#ff4fa3; transform:translate(-50%,-50%); box-shadow:0 0 0 4px rgba(255,79,163,.25)}
+.measure-label{position:absolute; transform:translate(-50%,-160%); background:rgba(var(--card-rgb),.85); color:var(--text); font-size:12px; padding:4px 8px; border:1px solid var(--border); border-radius:8px}
+
+/* ---------------------- CHAT ---------------------- */
+.drawer{position:fixed; right:18px; bottom:18px; width:360px; max-width:calc(100vw - 36px); z-index:40}
+.chat{display:grid; grid-template-rows:auto 1fr auto; height:520px; background:rgba(var(--card-rgb),.9); border:1px solid var(--border); border-radius:18px; overflow:hidden; backdrop-filter:var(--glass); box-shadow:var(--shadow)}
+.chat.min{height:64px}
+.chat .bar{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--border)}
+.chat .bar .ttl{display:flex; align-items:center; gap:8px; font-weight:800}
+.dot{width:8px;height:8px;border-radius:999px;background:radial-gradient(circle at 30% 30%, #39ffb7, #16a172)}
+.chat .msgs{overflow:auto; padding:12px; display:flex; flex-direction:column; gap:10px}
+.msg{max-width:82%; padding:10px 12px; border-radius:12px; line-height:1.45}
+.me{margin-left:auto; background:linear-gradient(180deg,#ff85bd,#ff4fa3); color:white}
+.bot{background:rgba(255,255,255,.06); border:1px solid var(--border)}
+.chat .composer{display:flex; gap:8px; padding:10px; border-top:1px solid var(--border); background:rgba(var(--card-rgb),.7)}
+.chat textarea{flex:1; resize:none; min-height:42px; max-height:120px; padding:10px 12px; color:var(--text); border-radius:10px; border:1px solid var(--border); background:transparent; outline:0}
+.chat button{padding:10px 12px; border-radius:10px; border:1px solid rgba(255,79,163,.45); background:linear-gradient(180deg, #ff77c6,#ff4fa3); color:white; font-weight:800}
+
+/* ---------------------- MODALS + TOASTS ---------------------- */
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:50}
+.modal{width:min(520px, calc(100vw - 40px)); background:rgba(var(--card-rgb),.92); border:1px solid var(--border); border-radius:16px; backdrop-filter:var(--glass); box-shadow:var(--shadow); padding:16px}
+.modal h3{margin:0 0 10px 0}
+.modal .actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px}
+.toasts{position:fixed; right:18px; top:18px; display:grid; gap:10px; z-index:60}
+.toast{display:flex; align-items:center; gap:10px; background:rgba(var(--card-rgb),.92); border:1px solid var(--border); border-radius:12px; padding:10px 12px; box-shadow:var(--shadow); animation:rise .24s ease}
+@keyframes rise{from{transform:translateY(-6px); opacity:.6} to{transform:translateY(0); opacity:1}}
+
+/* ---------------------- FOOTER ---------------------- */
+.legal{margin:0 20px 22px; padding:12px 14px; font-size:12px; color:var(--muted); border:1px solid var(--border); border-radius:12px; background:rgba(var(--card-rgb),.5); backdrop-filter:var(--glass)}
+
+/* ---------------------- RESPONSIVE ---------------------- */
+@media (max-width:1200px){ .card{grid-column:span 6} }
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:relative; height:auto}
+  .viewer-wrap{grid-template-columns:1fr}
+  .card{grid-column:1/-1}
+}
+</style>
+</head>
+<body class="light">
+<div class="aura"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside aria-label="Sidebar Navigation">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Seraph <span style="opacity:.65">AI</span></h1>
+      <span class="badge" title="Model online"><i></i> Live</span>
+    </div>
+
+    <nav>
+      <a class="nav-item active" href="#" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" fill="currentColor" opacity=".9"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 10.001-10.001A5 5 0 0012 12zm0 2c-4.5 0-8 2.3-8 5v3h16v-3c0-2.7-3.5-5-8-5z" fill="currentColor"/></svg>
+        Patients
+      </a>
+      <a class="nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Reports
+      </a>
+      <a class="nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l9 4-9 4-9-4 9-4zm0 8l9 4-9 4-9-4 9-4z" fill="currentColor"/></svg>
+        Models
+      </a>
+      <a class="nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Workflow
+      </a>
+    </nav>
+
+    <div class="cta" role="complementary" aria-label="Model Training">
+      <h3>Fine-tune on your cohort</h3>
+      <p>Upload de-identified cases and adapt Seraph in hours.</p>
+      <div style="display:flex; gap:8px">
+        <button class="btn" id="btn-train">Start training</button>
+        <button class="btn secondary" id="btn-upload">Upload data</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <header class="topbar" role="banner">
+      <div class="search" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" placeholder="Search patients, studies, reports…" aria-label="Search"/>
+      </div>
+      <span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s8-4.5 8-11a8 8 0 10-16 0c0 6.5 8 11 8 11z" stroke="currentColor" stroke-width="2"/></svg> Risk stratifier</span>
+      <span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"/></svg> Queue</span>
+      <label class="toggle" title="Light / Dark">
+        <input type="checkbox" id="themeToggle" />
+        <span class="pill"></span>
+      </label>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" aria-label="AI Overview">
+      <div class="title">
+        <span class="ribbon" aria-hidden="true"></span>
+        <h2>Breast Oncology • AI Co-pilot</h2>
+      </div>
+      <div class="sub">Triage, risk, and lesion detection—beautifully quick. Continual learning without leaving your workflow.</div>
+      <div class="hero-actions">
+        <button class="btn" id="btn-run">Run analysis</button>
+        <button class="btn ghost" id="btn-export">Export PDF</button>
+        <button class="btn ghost" id="btn-share">Share case</button>
+      </div>
+    </section>
+
+    <!-- KPI + CHARTS -->
+    <section class="grid" aria-label="Metrics and Activity">
+      <article class="card full" aria-label="Key Metrics">
+        <div class="kpis">
+          <div class="kpi">
+            <h4>Patients today</h4>
+            <div class="val" id="kpi-patients">38</div>
+            <div class="delta">+12% vs last week</div>
+          </div>
+          <div class="kpi">
+            <h4>AI triaged</h4>
+            <div class="val" id="kpi-triaged">29</div>
+            <div class="delta">+6 queued</div>
+          </div>
+          <div class="kpi">
+            <h4>High-risk flags</h4>
+            <div class="val">4</div>
+            <div class="delta down">-1 since yesterday</div>
+          </div>
+          <div class="kpi">
+            <h4>Model accuracy (7-day)</h4>
+            <div class="val">96.4%</div>
+            <div class="delta">+0.8%</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card half" aria-label="Detection Accuracy">
+        <div class="hd">
+          <h3>Detection accuracy</h3>
+          <span class="chip">AUC 0.972</span>
+        </div>
+        <div class="chart"><canvas id="chart-acc" width="800" height="280" aria-label="Accuracy chart"></canvas></div>
+      </article>
+
+      <article class="card half" aria-label="Screening Volume">
+        <div class="hd">
+          <h3>Screening volume</h3>
+          <span class="chip">Last 30 days</span>
+        </div>
+        <div class="chart"><canvas id="chart-vol" width="800" height="280" aria-label="Volume chart"></canvas></div>
+      </article>
+
+      <!-- PATIENT TABLE -->
+      <article class="card full" aria-label="Today’s Patients">
+        <div class="hd">
+          <h3>Today’s patients</h3>
+          <div style="display:flex; gap:8px; align-items:center">
+            <button class="btn secondary" id="filter-all">All</button>
+            <button class="btn secondary" id="filter-high">High</button>
+            <button class="btn secondary" id="filter-med">Medium</button>
+            <button class="btn secondary" id="filter-low">Low</button>
+          </div>
+        </div>
+        <div class="table-wrap" role="region" aria-label="Patient list">
+          <table>
+            <thead>
+              <tr>
+                <th class="sort" data-key="name">Patient</th>
+                <th>ID</th>
+                <th class="sort" data-key="age">Age</th>
+                <th>Study</th>
+                <th class="sort" data-key="riskWeight">AI Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body"><!-- rows injected by JS --></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- VIEWER -->
+      <article class="card full" aria-label="Imaging Viewer">
+        <div class="hd">
+          <h3>Imaging viewer</h3>
+          <div class="chip">AI overlay • demo</div>
+        </div>
+
+        <div class="viewer-wrap">
+          <div class="viewer" id="viewer">
+            <div class="scan" id="scan" aria-hidden="true"></div>
+            <img id="scanImage" alt="Loaded mammogram" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.85; display:none" />
+            <div class="overlay" id="overlay">
+              <div class="bbox" data-score="0.91" style="left:18%; top:22%; width:22%; height:26%;">
+                <div class="score">0.91</div>
+              </div>
+              <div class="bbox" data-score="0.77" style="left:54%; top:48%; width:18%; height:22%;">
+                <div class="score">0.77</div>
+              </div>
+              <div class="bbox" data-score="0.63" style="left:36%; top:60%; width:12%; height:14%;">
+                <div class="score">0.63</div>
+              </div>
+            </div>
+            <div class="measure" id="measure"></div>
+            <div class="controls">
+              <label for="thr">Threshold</label>
+              <input id="thr" type="range" min="0.5" max="0.95" step="0.01" value="0.70" />
+              <span class="chip" id="thrVal">0.70</span>
+              <label for="imgUpload" class="chip" style="cursor:pointer">Load image</label>
+              <input id="imgUpload" type="file" accept="image/*" style="display:none" />
+              <div style="margin-left:auto; display:flex; gap:8px">
+                <button class="btn secondary" id="btn-measure">Measure</button>
+                <button class="btn" id="btn-report">Add to report</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="info" style="height:100%">
+              <h4 style="margin:0 0 .5rem 0">AI tumor insights</h4>
+              <p style="color:var(--muted); margin:.25rem 0 .75rem 0; font-size:13px">
+                Suspicious mass in upper-outer quadrant (left), spiculated edges. Recommend targeted ultrasound.
+              </p>
+              <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:13px; line-height:1.6">
+                <li>BIRADS suggestion: <b>4A</b></li>
+                <li>Compare with prior: growth +8.3% vol</li>
+                <li>Confidence: <b>high</b></li>
+              </ul>
+              <div class="hero-actions" style="margin-top:12px">
+                <button class="btn" id="btn-compare">Compare priors</button>
+                <button class="btn ghost" id="btn-explain">Explain prediction</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- LEGAL -->
+    <p class="legal">This demo interface is not a medical device. Outputs are for illustration only and must not be used for clinical decision-making.</p>
+  </main>
+</div>
+
+<!-- CHAT DRAWER -->
+<div class="drawer" aria-label="AI Chat">
+  <div class="chat" id="chat">
+    <div class="bar">
+      <div class="ttl"><span class="dot" aria-hidden="true"></span> Seraph Co-pilot</div>
+      <div style="display:flex; gap:8px">
+        <button class="btn ghost" id="btn-min" aria-label="Minimize chat" style="padding:6px 10px">–</button>
+        <button class="btn ghost" id="btn-clear" aria-label="Clear chat" style="padding:6px 10px">Clear</button>
+      </div>
+    </div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite">
+      <div class="msg bot">Hi! I can summarize studies, draft structured reports, and explain model rationales. How can I help?</div>
+    </div>
+    <div class="composer">
+      <textarea id="input" placeholder="Ask about a study (never shares PHI)…" aria-label="Chat prompt"></textarea>
+      <button id="send">Ask</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS + TOASTS -->
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Share Case</h3>
+    <p style="color:var(--muted); margin:.25rem 0 .75rem 0; font-size:14px">Generate a secure, time-boxed viewer link.</p>
+    <div style="display:flex; gap:8px">
+      <input id="shareInput" value="https://seraph.ai/case/AR-48392?token=demo" style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text)" />
+      <button class="btn" id="copyLink">Copy</button>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="modalClose">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ############### UTILITIES ############### */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => [...document.querySelectorAll(sel)];
+const toasts = $('#toasts');
+function toast(msg, type="info", ms=3200){
+  const node = document.createElement('div');
+  node.className = 'toast';
+  node.innerHTML = type==="ok"
+    ? `✅ ${msg}`
+    : type==="warn" ? `⚠️ ${msg}` : `✨ ${msg}`;
+  toasts.appendChild(node);
+  const t = setTimeout(()=> node.remove(), ms);
+  node.addEventListener('click', ()=>{ clearTimeout(t); node.remove(); });
+}
+
+/* ############### THEME ############### */
+const themeToggle = $('#themeToggle');
+const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const savedTheme = localStorage.getItem('seraph-theme');
+if(savedTheme === 'dark' || (!savedTheme && prefersDark===true)){ document.body.classList.remove('light'); themeToggle.checked = true; }
+themeToggle.addEventListener('change', () => {
+  document.body.classList.toggle('light');
+  localStorage.setItem('seraph-theme', document.body.classList.contains('light') ? 'light' : 'dark');
+});
+
+/* ############### CHARTS (NO DEPS) ############### */
+function setupCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const w = canvas.clientWidth * dpr;
+  const h = canvas.clientHeight * dpr;
+  if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+  return {ctx:canvas.getContext('2d'), w, h, dpr};
+}
+function drawLineChart(canvas, points, {area=true, color1='#ff4fa3', color2='#ff9fca', grid=4}={}){
+  const {ctx,w,h,dpr} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const pad = 28*dpr, innerW=w-pad*2, innerH=h-pad*2;
+  const max = Math.max(...points), min = Math.min(...points);
+  const sx = innerW / (points.length-1);
+  const sy = innerH / (max-min || 1);
+
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1*dpr; ctx.setLineDash([4*dpr,6*dpr]);
+  for(let i=0;i<grid;i++){ const y=pad+(innerH/(grid-1))*i; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke(); }
+  ctx.setLineDash([]);
+
+  const grad = ctx.createLinearGradient(0, pad, 0, h-pad);
+  grad.addColorStop(0, color1); grad.addColorStop(1, color2);
+  const fill = ctx.createLinearGradient(0, pad, 0, h-pad);
+  fill.addColorStop(0, 'rgba(255,79,163,.28)'); fill.addColorStop(1,'rgba(255,79,163,0)');
+
+  const path = new Path2D();
+  points.forEach((p,i)=>{ const x=pad+sx*i, y=pad+innerH-(p-min)*sy; i? path.lineTo(x,y): path.moveTo(x,y); });
+  if(area){
+    const areaPath = new Path2D(path); areaPath.lineTo(pad+sx*(points.length-1), h-pad); areaPath.lineTo(pad, h-pad); areaPath.closePath();
+    ctx.fillStyle = fill; ctx.fill(areaPath);
+  }
+  ctx.strokeStyle=grad; ctx.lineWidth=3*dpr; ctx.shadowColor='rgba(255,79,163,.35)'; ctx.shadowBlur=18*dpr;
+  ctx.stroke(path);
+  ctx.shadowBlur=0;
+  // last dot
+  const lx=pad+sx*(points.length-1), ly=pad+innerH-(points.at(-1)-min)*sy;
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(lx,ly,3.5*dpr,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=color1; ctx.beginPath(); ctx.arc(lx,ly,2.5*dpr,0,Math.PI*2); ctx.fill();
+}
+function drawBarChart(canvas, vals, {color='#ff6fb3'}={}){
+  const {ctx,w,h,dpr}=setupCanvas(canvas); ctx.clearRect(0,0,w,h);
+  const pad = 28*dpr, innerW=w-pad*2, innerH=h-pad*2; const max=Math.max(...vals, 1);
+  const barW = innerW / vals.length * .7; const gap = innerW / vals.length * .3;
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1*dpr; ctx.setLineDash([4*dpr,6*dpr]);
+  for(let i=0;i<4;i++){ const y=pad+(innerH/3)*i; ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // bars
+  const grad = ctx.createLinearGradient(0, pad, 0, h-pad); grad.addColorStop(0, color); grad.addColorStop(1, '#ff9fca');
+  vals.forEach((v,i)=>{
+    const x = pad + i*(barW+gap);
+    const hBar = (v/max)*innerH;
+    const y = pad + innerH - hBar;
+    ctx.fillStyle = grad;
+    ctx.beginPath(); const r = 4*dpr;
+    ctx.moveTo(x, y+r); ctx.arcTo(x, y, x+r, y, r); ctx.lineTo(x+barW-r, y); ctx.arcTo(x+barW, y, x+barW, y+r, r);
+    ctx.lineTo(x+barW, y+hBar); ctx.lineTo(x, y+hBar); ctx.closePath(); ctx.fill();
+  });
+}
+
+/* Demo series */
+function seeded(seed){ let t=seed; return ()=> (t=(t*9301+49297)%233280)/233280; }
+function series(len=30, start=0.94, vol=0.03, seed=7){ const r=seeded(seed), out=[]; let v=start; for(let i=0;i<len;i++){ v += (r()-0.5)*vol; v=Math.max(0.7, Math.min(0.99, v)); out.push(+v.toFixed(3)); } return out; }
+const acc = series(36,.94,.03,15).map(x=>x*100);
+const vol = (()=>{ const r=seeded(3); return Array.from({length:36},(_,i)=> Math.round(120 + i*4 + (r()-0.5)*30)); })();
+
+drawLineChart($('#chart-acc'), acc);
+drawBarChart($('#chart-vol'), vol);
+
+/* ############### PATIENT TABLE ############### */
+const patients = [
+  {name:'M. Carter', id:'AR-48392', age:54, study:'Mammo (DX)', risk:'High'},
+  {name:'L. Nguyen', id:'AR-48393', age:42, study:'Mammo (Screen)', risk:'Low'},
+  {name:'S. Patel', id:'AR-48394', age:47, study:'Mammo + US', risk:'Medium'},
+  {name:'E. Johnson', id:'AR-48395', age:62, study:'MRI', risk:'High'},
+  {name:'A. Díaz', id:'AR-48396', age:38, study:'Mammo (Screen)', risk:'Low'},
+  {name:'Y. Suzuki', id:'AR-48397', age:50, study:'Mammo (DX)', risk:'Medium'},
+  {name:'F. Rossi', id:'AR-48398', age:58, study:'MRI', risk:'Low'},
+  {name:'C. Zhang', id:'AR-48399', age:45, study:'US', risk:'Medium'},
+  {name:'B. Müller', id:'AR-48400', age:52, study:'Mammo (Screen)', risk:'Low'},
+  {name:'H. Ahmed', id:'AR-48401', age:61, study:'Mammo + US', risk:'High'},
+  {name:'P. Silva', id:'AR-48402', age:43, study:'Mammo (Screen)', risk:'Low'},
+];
+const riskWeight = r => r==='High'?3: r==='Medium'?2:1;
+const tbody = $('#tbl-body');
+function renderTable(list){
+  tbody.innerHTML='';
+  list.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="avatar" aria-hidden="true">${p.name[0]}</span> ${p.name}</td>
+      <td>${p.id}</td>
+      <td>${p.age}</td>
+      <td>${p.study}</td>
+      <td><span class="tag ${p.risk==='High'?'danger':p.risk==='Medium'?'warn':'ok'}">${p.risk}</span></td>
+      <td><button class="btn secondary btn-open" data-id="${p.id}">Open</button></td>
+    `;
+    tr.dataset.risk = p.risk;
+    tr.dataset.riskWeight = riskWeight(p.risk);
+    tbody.appendChild(tr);
+  });
+}
+renderTable(patients);
+
+let currentFilter = 'All';
+function filterPatients(level){ currentFilter = level; const list = level==='All'? patients : patients.filter(p=>p.risk===level); renderTable(list); }
+$('#filter-all').addEventListener('click',()=>filterPatients('All'));
+$('#filter-high').addEventListener('click',()=>filterPatients('High'));
+$('#filter-med').addEventListener('click',()=>filterPatients('Medium'));
+$('#filter-low').addEventListener('click',()=>filterPatients('Low'));
+
+$$('thead th.sort').forEach(th=>{
+  let dir = 1;
+  th.addEventListener('click', ()=>{
+    $$('thead th.sort').forEach(x=>x.classList.remove('desc'));
+    const key = th.dataset.key;
+    dir = th.classList.contains('desc')? 1 : -1;
+    th.classList.toggle('desc');
+    const list = (currentFilter==='All'? [...patients] : patients.filter(p=>p.risk===currentFilter)).sort((a,b)=>{
+      const av = key==='riskWeight'? riskWeight(a.risk) : a[key];
+      const bv = key==='riskWeight'? riskWeight(b.risk) : b[key];
+      return av>bv? dir : av<bv? -dir : 0;
+    });
+    renderTable(list);
+  });
+});
+
+/* Search (client-side fuzzy-ish) */
+$('#searchInput').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  const base = currentFilter==='All'? patients : patients.filter(p=>p.risk===currentFilter);
+  const list = q ? base.filter(p => Object.values(p).join(' ').toLowerCase().includes(q)) : base;
+  renderTable(list);
+});
+
+/* ############### VIEWER ############### */
+const thr = $('#thr'), thrVal = $('#thrVal'), overlay = $('#overlay');
+function applyThreshold(){
+  const t = parseFloat(thr.value); thrVal.textContent = t.toFixed(2);
+  overlay.querySelectorAll('.bbox').forEach(box=>{
+    const s = parseFloat(box.dataset.score);
+    box.style.display = s >= t ? 'block' : 'none';
+  });
+}
+thr.addEventListener('input', applyThreshold); applyThreshold();
+
+/* Measure tool (click + drag) */
+let measuring=false, start=null, calib=0.2; // 0.2 mm/px demo
+const measureLayer = $('#measure'), viewer = $('#viewer');
+function clearMeasure(){ measureLayer.innerHTML=''; }
+$('#btn-measure').addEventListener('click', ()=>{ measuring = !measuring; toast(measuring? 'Measure: click & drag. Esc to cancel.' : 'Measure ended', 'info'); if(!measuring) clearMeasure(); });
+viewer.addEventListener('mousedown', (e)=>{
+  if(!measuring) return;
+  const rect = viewer.getBoundingClientRect();
+  start = {x:e.clientX-rect.left, y:e.clientY-rect.top};
+  clearMeasure();
+  const line = document.createElement('div'); line.className='measure-line';
+  const dotA = document.createElement('div'); dotA.className='measure-dot';
+  const dotB = document.createElement('div'); dotB.className='measure-dot';
+  const label = document.createElement('div'); label.className='measure-label';
+  measureLayer.append(line, dotA, dotB, label);
+  function move(ev){
+    const x=ev.clientX-rect.left, y=ev.clientY-rect.top;
+    const dx=x-start.x, dy=y-start.y; const len=Math.hypot(dx,dy);
+    const ang = Math.atan2(dy,dx)*180/Math.PI;
+    const cx = (start.x+x)/2, cy=(start.y+y)/2;
+    line.style.left = Math.min(start.x, x)+'px';
+    line.style.top = Math.min(start.y, y)+'px';
+    line.style.width = len+'px';
+    line.style.transform = `translate(0, ${dy<0?0:0}px) rotate(${ang}deg)`;
+    line.style.transformOrigin = `${dy<0?0:0}px center`;
+    dotA.style.left=start.x+'px'; dotA.style.top=start.y+'px';
+    dotB.style.left=x+'px'; dotB.style.top=y+'px';
+    label.textContent = `${(len*calib).toFixed(1)} mm`;
+    label.style.left=cx+'px'; label.style.top=cy+'px';
+  }
+  function up(){ window.removeEventListener('mousemove',move); window.removeEventListener('mouseup',up); }
+  window.addEventListener('mousemove',move); window.addEventListener('mouseup',up);
+});
+window.addEventListener('keydown', e=>{ if(e.key==='Escape'){ measuring=false; clearMeasure(); }});
+
+/* Load external image (for demo) */
+$('#imgUpload').addEventListener('change', (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  const img = $('#scanImage'); const reader = new FileReader();
+  reader.onload = ()=>{ img.src = reader.result; img.style.display='block'; $('#scan').style.display='none'; toast('Image loaded (demo).', 'ok'); };
+  reader.readAsDataURL(f);
+});
+
+/* ############### ACTIONS + MODALS ############### */
+$('#btn-run').addEventListener('click', ()=>{
+  // demo pulse
+  overlay.style.animation='none'; void overlay.offsetWidth; overlay.style.animation=null;
+  toast('Running AI analysis on current study…', 'info');
+  setTimeout(()=> toast('Analysis ready. 2 findings above threshold.', 'ok'), 1400);
+});
+$('#btn-report').addEventListener('click', ()=> toast('2 findings added to report.', 'ok'));
+$('#btn-export').addEventListener('click', ()=> toast('Generated PDF (demo).', 'ok'));
+$('#btn-compare').addEventListener('click', ()=> toast('Loaded prior (demo).', 'info'));
+$('#btn-train').addEventListener('click', ()=> toast('Kicked off fine-tuning job (demo).', 'ok'));
+$('#btn-upload').addEventListener('click', ()=> toast('Uploader opened (demo).', 'info'));
+
+const modalBackdrop = $('#modalBackdrop'), modalTitle = $('#modalTitle');
+$('#btn-share').addEventListener('click', ()=>{ modalBackdrop.style.display='flex'; modalBackdrop.setAttribute('aria-hidden','false'); });
+$('#modalClose').addEventListener('click', ()=>{ modalBackdrop.style.display='none'; modalBackdrop.setAttribute('aria-hidden','true'); });
+modalBackdrop.addEventListener('click', (e)=>{ if(e.target===modalBackdrop) $('#modalClose').click(); });
+$('#copyLink').addEventListener('click', async ()=>{
+  const v = $('#shareInput').value;
+  try{ await navigator.clipboard.writeText(v); toast('Share link copied!', 'ok'); } catch{ toast('Copy failed. Select & copy manually.', 'warn'); }
+});
+
+/* ############### CHAT (FAKE STREAM) ############### */
+const chat = $('#chat'), msgs = $('#msgs'), input = $('#input');
+$('#btn-min').addEventListener('click', ()=> chat.classList.toggle('min'));
+$('#btn-clear').addEventListener('click', ()=>{ msgs.innerHTML=''; });
+function say(role, text){
+  const node = document.createElement('div');
+  node.className = `msg ${role==='me'?'me':'bot'}`;
+  if(role==='bot'){ node.textContent=''; type(node, text); } else { node.textContent=text; }
+  msgs.appendChild(node); msgs.scrollTop = msgs.scrollHeight;
+}
+function type(node, text, i=0){
+  if(i>=text.length) return;
+  node.textContent += text[i];
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(()=> type(node, text, i+1), 10 + Math.random()*8);
+}
+function handlePrompt(q){
+  const lower = q.toLowerCase();
+  if(lower.includes('explain') || lower.includes('why')){
+    return "The model highlights spiculated margins and high local contrast in the UOQ. SHAP indicates density gradients and architectural distortion contributed most. No calcifications exceeding benign thresholds were detected. Recommend targeted US.";
+  }
+  if(lower.includes('summary') || lower.includes('summarize')){
+    return "Screening study: 2 AI findings above 0.7 threshold on the left breast, UOQ predominant. BIRADS suggestion 4A; correlate clinically and consider US. No suspicious nodes identified.";
+  }
+  if(lower.includes('birads')){
+    return "Based on current features, suggested BI-RADS: 4A (low suspicion). Final assessment requires radiologist review and additional imaging.";
+  }
+  return "I can draft a structured impression, explain features influencing the score, or generate patient-friendly wording. What would you like?";
+}
+$('#send').addEventListener('click', ()=>{
+  const q = input.value.trim(); if(!q) return;
+  say('me', q); input.value=''; setTimeout(()=> say('bot', handlePrompt(q)), 300);
+});
+input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('#send').click(); }});
+$('#btn-explain').addEventListener('click', ()=>{ say('me','Explain prediction'); setTimeout(()=> say('bot', handlePrompt('explain')), 250); });
+
+/* ############### TABLE OPEN BUTTONS ############### */
+tbody.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.btn-open'); if(!btn) return;
+  const id = btn.dataset.id;
+  toast(`Opened ${id} (demo).`, 'info');
+});
+
+/* ############### ACCESSIBILITY & FINISHING TOUCHES ############### */
+document.addEventListener('keyup', e=>{ if(e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){ $('#searchInput').focus(); }});
+/* initialize KPI animation (cute bounce) */
+['#kpi-patients','#kpi-triaged'].forEach(id=>{
+  const el=$(id); const base=+el.textContent; let t=0;
+  const iv=setInterval(()=>{ t++; el.textContent = base + Math.round(Math.sin(t/3)*2); if(t>18) clearInterval(iv); }, 60);
+});
+</script>
+</body>
+</html>
+
